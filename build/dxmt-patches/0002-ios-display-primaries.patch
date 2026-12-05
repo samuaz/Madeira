@@ -1,0 +1,26 @@
+diff --git a/src/winemetal/unix/winemetal_unix.c b/src/winemetal/unix/winemetal_unix.c
+index 8592f89..0b5d854 100644
+--- a/src/winemetal/unix/winemetal_unix.c
++++ b/src/winemetal/unix/winemetal_unix.c
+@@ -5641,6 +5641,21 @@ _WMTGetDisplayDescription(void *obj) {
+   struct WMTDisplayDescription *desc_out = params->arg.ptr;
+ #if TARGET_OS_IOS
+   (void)params;
++  /* iOS has no ColorSync display profile to read, and this branch used to
++   * leave the chromaticities untouched, so DXGI_OUTPUT_DESC1 reported zero
++   * (0,0) for all three primaries and the white point. Report the sRGB /
++   * Rec.709 primaries with the D65 white point (CIE 1931 xy), which is what
++   * the SDR colour space DXGI names for this output
++   * (DXGI_COLOR_SPACE_RGB_FULL_G22_NONE_P709) stands for. dxgi.forceSDR only
++   * changes the colour space name and bit depth, so it keeps working as before. */
++  desc_out->red_primaries[0] = 0.640f;
++  desc_out->red_primaries[1] = 0.330f;
++  desc_out->green_primaries[0] = 0.300f;
++  desc_out->green_primaries[1] = 0.600f;
++  desc_out->blue_primaries[0] = 0.150f;
++  desc_out->blue_primaries[1] = 0.060f;
++  desc_out->white_points[0] = 0.3127f;
++  desc_out->white_points[1] = 0.3290f;
+   desc_out->maximum_edr_color_component_value = 1.0;
+   desc_out->maximum_reference_edr_color_component_value = 0.0;
+   desc_out->maximum_potential_edr_color_component_value = 1.0;
